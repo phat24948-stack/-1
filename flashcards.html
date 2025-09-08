@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">  
+<head>  
+  <meta charset="utf-8" />  
+  <meta name="viewport" content="width=device-width,initial-scale=1" />  
+  <title>แฟลชการ์ด - สร้างเอง</title>  
+  <style>  
+    /* ใช้สีแดง-น้ำเงิน-ม่วง */
+    :root{
+      --bg: linear-gradient(135deg, #ff4b5c, #3a7bd5, #8e44ad);
+      --card:#ffffff;
+      --accent:#3a7bd5;
+      --muted:#f1f1f1;
+    }
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;
+      background:var(--bg);
+      margin:0;
+      padding:20px;
+      display:flex;
+      gap:20px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      color:white;
+    }
+    .app{max-width:980px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap}
+    .panel{
+      background:rgba(0,0,0,0.35);
+      border-radius:12px;
+      box-shadow:0 4px 18px rgba(0,0,0,0.2);
+      padding:16px;
+      flex:1;
+      min-width:280px
+    }
+    h1{margin:0 0 8px 0;font-size:20px;color:white}
+    label{display:block;margin-top:8px;color:var(--muted);font-size:13px}
+    input[type="text"], textarea{
+      width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb;
+      margin-top:6px;font-size:14px
+    }
+    textarea{min-height:80px;resize:vertical}
+    button,a.btn{
+      background:linear-gradient(90deg,#ff4b5c,#3a7bd5,#8e44ad);
+      color:white;border:0;padding:8px 12px;border-radius:8px;
+      cursor:pointer;margin-top:8px;text-decoration:none;
+      display:inline-block
+    }
+    button.ghost{background:transparent;color:white;border:1px solid rgba(255,255,255,0.5)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .card-view{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px}
+    .card{
+      width:100%;max-width:560px;height:200px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 8px 24px rgba(0,0,0,0.4);
+      background:linear-gradient(180deg,#fff,#f8fafc);
+      padding:18px;cursor:pointer;user-select:none;
+      transform-style:preserve-3d;transition:transform .45s;color:#333
+    }
+    .card.flipped{transform:rotateY(180deg)}
+    .card-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;position:relative}
+    .card-front,.card-back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}
+    .card-back{transform:rotateY(180deg)}
+    .meta{margin-top:12px;color:var(--muted);font-size:13px}
+    .list{max-height:360px;overflow:auto;margin-top:8px}
+    .item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid rgba(255,255,255,0.2)}
+    .item .t{font-size:14px;color:white}
+    .item .actions{display:flex;gap:6px}
+    .small{font-size:12px;color:var(--muted)}
+    .row{display:flex;gap:8px;align-items:center}
+    .bottom-controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .importfile{display:none}
+  </style>  
+</head>  
+<body>  
+  <div class="app">  
+    <div class="panel" style="flex:0.9">  
+      <h1>แฟลชการ์ด — ฝึกได้เลย</h1>  
+      <div class="card-view">  
+        <div id="card" class="card" tabindex="0" title="คลิกหรือกด Space เพื่อพลิกการ์ด">  
+          <div class="card-inner card-front" id="card-front"></div>  
+          <div class="card-inner card-back" id="card-back"></div>  
+        </div>  
+        <div class="meta" id="meta">ไม่พบการ์ด — เพิ่มการ์ดข้างล่าง</div>  
+        <div class="bottom-controls">  
+          <div class="controls">  
+            <button id="prevBtn" class="ghost">ก่อนหน้า</button>  
+            <button id="flipBtn">พลิก</button>  
+            <button id="nextBtn" class="ghost">ถัดไป</button>  
+            <button id="shuffleBtn" class="ghost">สุ่ม</button>  
+          </div>  
+          <div style="margin-left:8px">  
+            <label class="small">โหมด: <span id="modeText">เรียง</span></label>  
+          </div>  
+        </div>  
+        <div style="margin-top:15px;text-align:center">  
+          <a href="index.html" class="btn">⬅ กลับหน้าหลัก</a>  
+        </div>
+      </div>  
+    </div>  
+
+    <div class="panel" style="flex:0.9">  
+      <h1>จัดการการ์ด</h1>  
+      <label>ด้านหน้า (คำถาม / คำศัพท์)</label>  
+      <input id="frontInput" type="text" placeholder="เช่น 你好 / apple" />  
+      <label>ด้านหลัง (คำตอบ / ความหมาย)</label>  
+      <textarea id="backInput" placeholder="เช่น สวัสดี / ผลไม้ชนิดหนึ่ง"></textarea>  
+      <div class="row">  
+        <button id="addBtn">เพิ่มการ์ด</button>  
+        <button id="updateBtn" class="ghost" style="display:none">บันทึกการแก้ไข</button>  
+        <button id="clearBtn" class="ghost">ล้างฟอร์ม</button>  
+      </div>  
+
+      <div style="margin-top:12px">  
+        <label class="small">นำเข้า / ส่งออก</label>  
+        <div class="row">  
+          <button id="exportBtn" class="ghost">ส่งออก JSON</button>  
+          <button id="importBtn" class="ghost">นำเข้า JSON (ไฟล์)</button>  
+          <input id="fileInput" type="file" accept=".json" class="importfile" />  
+        </div>  
+      </div>  
+
+      <div style="margin-top:12px">  
+        <label class="small">รายการการ์ด</label>  
+        <div class="list" id="list"></div>  
+      </div>  
+    </div>
+  </div>  
+
+  <script>
+    /* ... (สคริปต์ของคุณคงเดิมทั้งหมด ไม่เปลี่ยน) ... */
+  </script>
+</body>  
+</html>
